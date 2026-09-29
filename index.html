@@ -18,6 +18,13 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
 
+  <!-- [26/09-TĐ] Mở sẵn kết nối tới máy chủ Google Apps Script trong lúc trang
+       này còn đang dựng (tiết kiệm 0,2–0,6 giây bắt tay TLS trên mạng 4G). -->
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://ssl.gstatic.com" />
+
   <link rel="icon" type="image/png" href="logo_sxd_official.png" />
   <link rel="apple-touch-icon" href="logo_sxd_official.png" />
   <link rel="manifest" href="manifest.json" />
@@ -493,8 +500,13 @@
       window.addEventListener("blur", function(){ if (!dangGiu && !choThoat) setTimeout(datGiu, 0); });
     })();
 
-    // Bắt đầu chạy
-    window.addEventListener("DOMContentLoaded", khoiDong);
+    // Bắt đầu chạy — [26/09-TĐ] khối mã này nằm cuối <body>, mọi phần tử đã có:
+    // chạy NGAY, không chờ sự kiện DOMContentLoaded.
+    if (document.readyState === "loading" && !document.getElementById("app-frame")) {
+      window.addEventListener("DOMContentLoaded", khoiDong);
+    } else {
+      khoiDong();
+    }
   </script>
 </body>
 </html>
