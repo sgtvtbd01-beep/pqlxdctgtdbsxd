@@ -150,6 +150,15 @@
       line-height: 1.4;
     }
 
+    /* [167] Số liệu của lần xem trước, hiện ngay trong lúc chờ */
+    #so-cu { display:none; width:100%; max-width:560px; margin:0 0 22px; }
+    .so-cu-hang { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .so-cu-o { background:#f1f5f9; border-radius:10px; padding:10px 4px; text-align:center; }
+    .so-cu-so { font-size:24px; font-weight:800; color:#64748b; line-height:1.15; }
+    .so-cu-nhan { font-size:11.5px; color:#64748b; margin-top:3px; }
+    .so-cu-moc { font-size:12px; color:#b45309; text-align:center; margin-top:8px; line-height:1.45; }
+    @media (max-width:380px) { .so-cu-hang { grid-template-columns:repeat(2,1fr); } }
+
     /* Modal cấu hình đường dẫn nếu chưa cài đặt */
     #setup-modal {
       position: fixed;
@@ -236,6 +245,15 @@
     <img src="logo_sxd_official.png" alt="Sở Xây dựng" class="splash-logo" onerror="this.style.display='none'" />
     <div class="splash-title">PHÒNG XÂY DỰNG ĐƯỜNG BỘ</div>
     <div class="splash-subtitle">Sở Xây dựng Thành phố Hồ Chí Minh</div>
+    <div id="so-cu">
+      <div class="so-cu-hang">
+        <div class="so-cu-o"><div class="so-cu-so" id="so-tong"></div><div class="so-cu-nhan">Tổng hồ sơ</div></div>
+        <div class="so-cu-o"><div class="so-cu-so" id="so-hoanThanh"></div><div class="so-cu-nhan">Hoàn thành</div></div>
+        <div class="so-cu-o"><div class="so-cu-so" id="so-trongHan"></div><div class="so-cu-nhan">Trong hạn</div></div>
+        <div class="so-cu-o"><div class="so-cu-so" id="so-treHan"></div><div class="so-cu-nhan">Trễ hạn</div></div>
+      </div>
+      <div class="so-cu-moc" id="so-moc"></div>
+    </div>
     <div class="splash-loader" id="splash-loader"></div>
     <div id="splash-trangthai" style="margin-top:14px;font-size:13px;color:#475569;text-align:center;min-height:18px;max-width:320px;line-height:1.45"></div>
     <div id="splash-loi" style="display:none;margin-top:16px;text-align:center;max-width:340px">
@@ -279,6 +297,34 @@
     const splash = document.getElementById("splash-screen");
     const setupModal = document.getElementById("setup-modal");
     const urlInput = document.getElementById("webapp-url-input");
+
+    /* ══ [167] SỐ LIỆU LẦN TRƯỚC ══ Phần mềm bên trong gửi 4 con số (tin qlxd:soLieu),
+       trang này cất trên máy người dùng và hiện ở màn hình chờ lần sau. Số cũ luôn
+       tô xám kèm giờ lấy để không bị nhầm là số mới. Quá 7 ngày thì không hiện. */
+    var KHOA_SO = "QLXD_SO_GAN_NHAT", CAC_SO = ["tong", "hoanThanh", "trongHan", "treHan"];
+    function soHopLe(s) {
+      return !!s && typeof s.luc === "number" && CAC_SO.every(function(k){
+        return typeof s[k] === "number" && isFinite(s[k]) && s[k] >= 0;
+      });
+    }
+    function hienSoCu() {
+      try {
+        var s = JSON.parse(localStorage.getItem(KHOA_SO) || "null");
+        if (!soHopLe(s) || Date.now() - s.luc > 7 * 24 * 3600 * 1000) return;
+        CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = s[k]; });
+        var d = new Date(s.luc), hai = function(n){ return ("0" + n).slice(-2); };
+        document.getElementById("so-moc").textContent = "Số liệu cũ, lúc " + hai(d.getHours()) + ":" + hai(d.getMinutes())
+          + " ngày " + hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + (s.ky ? " (" + String(s.ky).trim().slice(0, 60) + ")" : "") + " · đang cập nhật…";
+        document.getElementById("so-cu").style.display = "block";
+      } catch (_) {}
+    }
+    window.addEventListener("message", function(ev){
+      var d = ev && ev.data;
+      if (!d || d.action !== "qlxd:soLieu" || !soHopLe(d.so)) return;
+      if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+      try { localStorage.setItem(KHOA_SO, JSON.stringify(d.so)); } catch (_) {}
+    });
+    hienSoCu();
 
     function khoiDong() {
       // 1. Kiểm tra tham số URL nếu người dùng muốn mở cài đặt lại (?caidat=1)
