@@ -303,7 +303,7 @@
        tô xám kèm giờ lấy để không bị nhầm là số mới. Quá 7 ngày thì không hiện. */
     var KHOA_SO = "QLXD_SO_GAN_NHAT", CAC_SO = ["tong", "hoanThanh", "trongHan", "treHan"];
     function soHopLe(s) {
-      return !!s && typeof s.luc === "number" && CAC_SO.every(function(k){
+      return !!s && typeof s.luc === "number" && s.tong > 0 && CAC_SO.every(function(k){
         return typeof s[k] === "number" && isFinite(s[k]) && s[k] >= 0;
       });
     }
