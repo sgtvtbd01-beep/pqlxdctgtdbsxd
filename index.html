@@ -297,7 +297,7 @@
     const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwoEGKJLwLRG_qYXJLUuIOsKE3DoPi37Pvt5GANJTf-m0ryVbqNcaWxbfX-3-prPlw-/exec"; 
 
     const STORAGE_KEY = "QLXD_SXD_WEBAPP_URL";
-    const iframe = document.getElementById("app-frame");
+    let iframe = document.getElementById("app-frame");
     const splash = document.getElementById("splash-screen");
     const setupModal = document.getElementById("setup-modal");
     const urlInput = document.getElementById("webapp-url-input");
@@ -472,7 +472,8 @@
         CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = d.so[k]; });
         xongSplash();
       } else if (d.action === "qlxd:khongChoSo") {
-        xongSplash();
+        clearInterval(henPt);
+        anSplash();
       } else if (d.action === "qlxd:loi") {
         anSplash();
       } else if (d.action === "qlxd:taiLai") {
@@ -587,6 +588,45 @@
       datGiu();
       document.addEventListener("touchstart", function(){ if (!dangGiu && !choThoat) datGiu(); }, { capture: true, passive: true });
       window.addEventListener("blur", function(){ if (!dangGiu && !choThoat) setTimeout(datGiu, 0); });
+    })();
+
+    /* [174] CHỐNG TRẮNG KHI BẤM QUAY LẠI: hỏi phần mềm bên trong "còn đó không";
+       im lặng thì thay khung mới và mở lại (không để người dùng kẹt ở trang trắng). */
+    (function chongTrang(){
+      var coNhip = false, lo = 0, lucPong = 0, soLan = 0;
+      window.addEventListener("message", function(ev){
+        var d = ev && ev.data;
+        if (!d || d.action !== "qlxd:pong" || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+        coNhip = true; lo = 0; lucPong = Date.now();
+      });
+      function ping(w, sau){
+        if (sau > 6) return;
+        var n = 0; try { n = w.frames.length; } catch(_) { return; }
+        for (var i = 0; i < n; i++) {
+          try { var c = w.frames[i]; c.postMessage({ action: "qlxd:ping" }, "*"); ping(c, sau + 1); } catch(_) {}
+        }
+      }
+      function moLai(){
+        if (!duongDanGoc || soLan >= 3) return;
+        soLan++; coNhip = false; lo = 0;
+        var moi = iframe.cloneNode(false); moi.removeAttribute("src");
+        iframe.parentNode.replaceChild(moi, iframe); iframe = moi;
+        splash.classList.remove("hidden");
+        taiPhanMem(duongDanGoc);
+      }
+      setInterval(function(){
+        if (document.hidden) { lo = 0; return; }
+        if (coNhip && ++lo > 5) { moLai(); return; }
+        ping(window, 0);
+      }, 1500);
+      function kiemSauLui(){
+        if (!daXongSplash && !coNhip) return;
+        var t = Date.now(); ping(window, 0);
+        setTimeout(function(){ ping(window, 0); }, 1200);
+        setTimeout(function(){ if (!document.hidden && lucPong < t) moLai(); }, 3000);
+      }
+      window.addEventListener("popstate", kiemSauLui);
+      window.addEventListener("pageshow", function(e){ if (e.persisted) kiemSauLui(); });
     })();
 
     // Bắt đầu chạy — [26/09-TĐ] khối mã này nằm cuối <body>, mọi phần tử đã có:
