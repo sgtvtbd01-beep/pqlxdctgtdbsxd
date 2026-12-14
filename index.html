@@ -332,7 +332,7 @@
       } catch (_) {}
     });
     /* [169] Thanh %: ước theo thời gian tải lần trước */
-    setInterval(function(){
+    var henPt = setInterval(function(){
       var T = 9000; try { T = Number(localStorage.getItem("QLXD_TG_NAP")) || 9000; } catch (_) {}
       var t = Date.now() - T0_TAI;
       var p = Math.min(99, Math.max(1, Math.round(t < T ? 90 * t / T : 90 + 9 * (1 - Math.exp(-(t - T) / T)))));
@@ -417,11 +417,21 @@
       splash.classList.add("hidden");
       henGac.forEach(clearTimeout); henGac = [];
     }
+    var daXongSplash = false;
+    function xongSplash(){
+      if (daXongSplash) return;
+      daXongSplash = true;
+      clearInterval(henPt);
+      document.getElementById("pt-so").textContent = "100%";
+      document.getElementById("pt-thanh").style.width = "100%";
+      document.getElementById("so-moc").textContent = "Sẵn sàng";
+      setTimeout(anSplash, 700);
+    }
     function moTrucTiep(){ if (duongDanGoc) location.href = duongDanGoc; }
     window.anSplash = anSplash; window.moTrucTiep = moTrucTiep;
     function canhGacKhoiDong(finalUrl){
       henGac.forEach(clearTimeout); henGac = [];
-      daHienPhanMem = false;
+      daHienPhanMem = false; daXongSplash = false;
       document.getElementById("splash-loi").style.display = "none";
       document.getElementById("splash-loader").style.display = "";
       datTrangThai("");
@@ -444,9 +454,23 @@
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
       if (!d || !d.action) return;
-      if (d.action === "qlxd:daHien" || d.action === "qlxd:sanSang") {
+      /* [171] Giữ NGUYÊN một màn chờ (4 ô số + %) tới khi có số liệu thật rồi mới gỡ,
+         không chuyển sang màn chờ thứ hai của phần mềm bên trong. */
+      if (d.action === "qlxd:daHien") {
+        if (!daHienPhanMem) {
+          daHienPhanMem = true;
+          henGac.forEach(clearTimeout); henGac = [];
+          datTrangThai("");
+          henGac.push(setTimeout(xongSplash, 35000));
+        }
+      } else if (d.action === "qlxd:sanSang") {
         daHienPhanMem = true;
-        setTimeout(anSplash, 150);
+        henGac.push(setTimeout(xongSplash, 6000));
+      } else if (d.action === "qlxd:soLieu" && d.moi && soHopLe(d.so)) {
+        CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = d.so[k]; });
+        xongSplash();
+      } else if (d.action === "qlxd:loi") {
+        anSplash();
       } else if (d.action === "qlxd:taiLai") {
         /* Nút "Tải lại" bên trong phần mềm: tải lại cả trang này (sạch sẽ nhất) */
         location.reload();
