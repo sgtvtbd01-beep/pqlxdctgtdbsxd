@@ -333,12 +333,12 @@
     });
     /* [169] Thanh %: ước theo thời gian tải lần trước */
     var henPt = setInterval(function(){
-      var T = 9000; try { T = Number(localStorage.getItem("QLXD_TG_NAP")) || 9000; } catch (_) {}
+      var T = 3500; try { T = Number(localStorage.getItem("QLXD_TG_VO")) || Number(localStorage.getItem("QLXD_TG_NAP")) || 3500; } catch (_) {}
       var t = Date.now() - T0_TAI;
       var p = Math.min(99, Math.max(1, Math.round(t < T ? 90 * t / T : 90 + 9 * (1 - Math.exp(-(t - T) / T)))));
       document.getElementById("pt-thanh").style.width = p + "%";
       document.getElementById("pt-so").textContent = p + "%";
-    }, 250);
+    }, 100);
     hienSoCu();
 
     function khoiDong() {
@@ -418,14 +418,25 @@
       henGac.forEach(clearTimeout); henGac = [];
     }
     var daXongSplash = false;
+    /* [178] Nhớ thời gian tải thật; đi nốt đến 100% cho đều rồi mới ẩn */
+    function veDich(){
+      clearInterval(henPt);
+      var ms = Math.min(40000, Math.max(800, Date.now() - T0_TAI));
+      try { var c = Number(localStorage.getItem("QLXD_TG_VO")); localStorage.setItem("QLXD_TG_VO", Math.round(c ? c * 0.4 + ms * 0.6 : ms)); } catch (_) {}
+      var o = document.getElementById("pt-so"), th = document.getElementById("pt-thanh");
+      var tu = parseInt(o.textContent, 10) || 1, bd = Date.now();
+      var dai = Math.min(350, Math.max(100, (100 - tu) * 4));
+      var h = setInterval(function(){
+        var k = Math.min(1, (Date.now() - bd) / dai), p = Math.round(tu + (100 - tu) * k);
+        o.textContent = p + "%"; th.style.width = p + "%";
+        if (k >= 1) { clearInterval(h); anSplash(); }
+      }, 30);
+    }
     function xongSplash(){
       if (daXongSplash) return;
       daXongSplash = true;
-      clearInterval(henPt);
-      document.getElementById("pt-so").textContent = "100%";
-      document.getElementById("pt-thanh").style.width = "100%";
       document.getElementById("so-moc").textContent = "Sẵn sàng";
-      setTimeout(anSplash, 700);
+      veDich();
     }
     function moTrucTiep(){ if (duongDanGoc) location.href = duongDanGoc; }
     window.anSplash = anSplash; window.moTrucTiep = moTrucTiep;
@@ -472,8 +483,7 @@
         CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = d.so[k]; });
         xongSplash();
       } else if (d.action === "qlxd:khongChoSo") {
-        clearInterval(henPt);
-        anSplash();
+        if (!daXongSplash) { daXongSplash = true; veDich(); }
       } else if (d.action === "qlxd:loi") {
         anSplash();
       } else if (d.action === "qlxd:taiLai") {
