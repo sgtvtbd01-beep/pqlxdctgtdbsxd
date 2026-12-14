@@ -454,6 +454,8 @@
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
       if (!d || !d.action) return;
+      /* [172] Chỉ nhận tin từ khung Apps Script */
+      if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
       /* [171] Giữ NGUYÊN một màn chờ (4 ô số + %) tới khi có số liệu thật rồi mới gỡ,
          không chuyển sang màn chờ thứ hai của phần mềm bên trong. */
       if (d.action === "qlxd:daHien") {
@@ -468,6 +470,8 @@
         henGac.push(setTimeout(xongSplash, 6000));
       } else if (d.action === "qlxd:soLieu" && d.moi && soHopLe(d.so)) {
         CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = d.so[k]; });
+        xongSplash();
+      } else if (d.action === "qlxd:khongChoSo") {
         xongSplash();
       } else if (d.action === "qlxd:loi") {
         anSplash();
