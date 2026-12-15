@@ -63,105 +63,43 @@
       height: 100%;
       border: none;
       display: block;
-      flex: 1;
+      flex: none;
       background-color: #ffffff;
     }
 
-    /* Màn hình Splash TƯƠI SÁNG 100% (Nền trắng tinh tế, không còn màu tím than) */
-    #splash-screen {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #ffffff !important;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      color: #0f172a;
-      padding: 24px;
-      transition: opacity 0.35s ease, visibility 0.35s;
+    /* [194] KHUNG XƯƠNG: hiện NGAY khi mở (chưa có chữ, chưa có số), Portal thật vẽ đè lên khi tải xong.
+       Không có dòng chữ "Đang cập nhật…", không có số liệu giả. */
+    #splash-screen { position:fixed; inset:0; background:#eef2f8; z-index:9999; overflow:hidden; display:flex; flex-direction:column;
+      transition:opacity .3s ease, visibility .3s; color:#0f172a; }
+    #splash-screen.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+    #sk-bar { position:absolute; top:0; left:0; right:0; height:3px; background:#dbe4f3; z-index:3; }
+    #sk-bar i { display:block; height:100%; width:1%; background:#2563eb; transition:width .25s linear; }
+    #sk-side { display:none; position:absolute; top:0; left:0; bottom:0; width:230px; background:#fff; border-right:1px solid #e2e8f0; padding:18px 14px; }
+    #sk-main { flex:1; min-height:0; padding:calc(10px + env(safe-area-inset-top)) 12px 0; overflow:hidden; }
+    .sk-head { display:flex; align-items:center; gap:10px; padding:4px 2px 12px; }
+    .sk-logo { width:38px; height:38px; border-radius:50%; object-fit:contain; background:#fff; }
+    .sk-title { font-size:15px; font-weight:800; color:#1e3a8a; letter-spacing:.3px; text-transform:uppercase; line-height:1.2; }
+    .sk-chips { display:flex; gap:8px; margin-bottom:12px; overflow:hidden; }
+    .sk-chips i { flex:0 0 auto; width:76px; height:38px; border-radius:12px; }
+    .sk-search { height:44px; border-radius:12px; margin-bottom:12px; }
+    .sk-card { height:74px; border-radius:12px; margin-bottom:10px; background:#fff; }
+    .sk-card::before, .sk-card::after { content:""; display:block; height:12px; border-radius:6px; margin:16px 14px 0; width:62%; }
+    .sk-card::after { width:34%; height:10px; margin-top:12px; }
+    .sk-chips i, .sk-search, .sk-card::before, .sk-card::after, #sk-side i, #sk-nav i { background:linear-gradient(90deg,#e3e9f3 25%,#f3f6fb 50%,#e3e9f3 75%); background-size:200% 100%; animation:skSang 1.3s linear infinite; }
+    .sk-search { background-color:#fff; }
+    @keyframes skSang { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+    #sk-nav { height:calc(58px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #e2e8f0; display:flex; justify-content:space-around; align-items:center; padding:0 8px env(safe-area-inset-bottom); flex:0 0 auto; }
+    #sk-nav i { width:44px; height:30px; border-radius:9px; }
+    #sk-side i { display:block; height:34px; border-radius:9px; margin-bottom:12px; }
+    @media (min-width:700px) {
+      #sk-side { display:block; }
+      #sk-main { margin-left:230px; padding-top:18px; }
+      #sk-nav { display:none; }
+      .sk-chips i { width:96px; }
     }
-    #splash-screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    /* Logo tròn nguyên bản, tuyệt đối không có viền vuông bo góc */
-    .splash-logo {
-      width: 110px;
-      height: 110px;
-      border-radius: 50% !important;
-      object-fit: contain;
-      margin-bottom: 20px;
-      border: none !important;
-      outline: none !important;
-      box-shadow: none !important;
-      background: transparent !important;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.08));
-      animation: pulseLogo 2s infinite ease-in-out;
-    }
-    @keyframes pulseLogo {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-
-    .splash-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-align: center;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      color: #1e3a8a !important; /* Xanh lam tươi sáng, sang trọng */
-    }
-    .splash-subtitle {
-      font-size: 13.5px;
-      font-weight: 500;
-      color: #475569 !important;
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .splash-loader {
-      width: 40px;
-      height: 40px;
-      border: 3.5px solid #f1f5f9;
-      border-radius: 50%;
-      border-top-color: #2563eb; /* Xanh dương tươi */
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    .splash-tip {
-      position: absolute;
-      bottom: 24px;
-      font-size: 11.5px;
-      font-weight: 500;
-      color: #94a3b8;
-      text-align: center;
-      max-width: 90%;
-      line-height: 1.4;
-    }
-
-    /* [167] Số liệu của lần xem trước, hiện ngay trong lúc chờ */
-    #so-cu { display:block; width:100%; max-width:560px; margin:0 0 22px; }
-    .so-cu-hang { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-    .so-cu-o { background:#f1f5f9; border-radius:10px; padding:10px 4px; text-align:center; }
-    .so-cu-so { font-size:24px; font-weight:800; color:#64748b; line-height:1.15; }
-    .so-cu-nhan { font-size:11.5px; color:#64748b; margin-top:3px; }
-    .so-cu-moc { font-size:14px; color:#475569; text-align:center; margin-top:28px; }
-    .so-cu-moc b { display:block; font-size:35px; font-weight:700; color:#0f2b5b; line-height:1; font-variant-numeric:tabular-nums; }
-    .so-cu-moc div { width:min(260px,72vw); height:6px; border-radius:6px; background:#e2e8f0; overflow:hidden; margin:12px auto; }
-    .so-cu-moc i { display:block; height:100%; width:1%; background:linear-gradient(90deg,#2563eb,#1d4ed8); transition:width .25s linear; }
+    #splash-trangthai { position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom)); text-align:center; font-size:12.5px; color:#64748b; padding:0 20px; z-index:2; }
+    #splash-loi { display:none; position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(340px,88vw); background:#fff; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(15,43,91,.18); text-align:center; z-index:4; }
     .splash-loader { display:none !important; }
-    @media (max-width:380px) { .so-cu-hang { grid-template-columns:repeat(2,1fr); } }
 
     /* Modal cấu hình đường dẫn nếu chưa cài đặt */
     #setup-modal {
@@ -244,132 +182,32 @@
 </head>
 <body>
 
-  <!-- MÀN HÌNH CHỜ (SPLASH LOADING) -->
+  <!-- [194] KHUNG XƯƠNG HIỆN NGAY (không chữ trạng thái, không số) -->
   <div id="splash-screen">
-    <img src="logo_sxd_official.png" alt="Sở Xây dựng" class="splash-logo" onerror="this.style.display='none'" />
-    <div class="splash-title">PHÒNG XÂY DỰNG ĐƯỜNG BỘ</div>
-    <div class="splash-subtitle">Sở Xây dựng Thành phố Hồ Chí Minh</div>
-    <div id="so-cu">
-      <div class="so-cu-hang">
-        <div class="so-cu-o"><div class="so-cu-so" id="so-tong">–</div><div class="so-cu-nhan">Tổng hồ sơ</div></div>
-        <div class="so-cu-o"><div class="so-cu-so" id="so-hoanThanh">–</div><div class="so-cu-nhan">Hoàn thành</div></div>
-        <div class="so-cu-o"><div class="so-cu-so" id="so-trongHan">–</div><div class="so-cu-nhan">Trong hạn</div></div>
-        <div class="so-cu-o"><div class="so-cu-so" id="so-treHan">–</div><div class="so-cu-nhan">Trễ hạn</div></div>
-      </div>
-      <div class="so-cu-moc"><b id="pt-so">1%</b><div><i id="pt-thanh"></i></div><span id="so-moc">Đang tải số liệu mới nhất…</span></div>
+    <div id="sk-bar"><i id="pt-thanh"></i></div>
+    <span id="pt-so" hidden>1%</span><span id="so-moc" hidden></span>
+    <div id="sk-side"><i></i><i></i><i></i><i></i></div>
+    <div id="sk-main">
+      <div class="sk-head"><img src="logo_sxd_official.png" alt="" class="sk-logo" onerror="this.style.display='none'" /><div class="sk-title">Phòng Xây dựng Đường bộ</div></div>
+      <div class="sk-chips"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sk-search"></div>
+      <div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div><div class="sk-card"></div>
     </div>
+    <div id="sk-nav"><i></i><i></i><i></i><i></i></div>
     <div class="splash-loader" id="splash-loader"></div>
-    <div id="splash-trangthai" style="margin-top:14px;font-size:13px;color:#475569;text-align:center;min-height:18px;max-width:320px;line-height:1.45"></div>
-    <div id="splash-loi" style="display:none;margin-top:16px;text-align:center;max-width:340px">
+    <div id="splash-trangthai"></div>
+    <div id="splash-loi">
       <div style="font-size:15px;font-weight:700;color:#0f2b5b;margin-bottom:6px">Phần mềm chưa mở được</div>
       <div style="font-size:12.5px;color:#64748b;line-height:1.5;margin-bottom:12px">Mạng chậm hoặc máy chủ Google đang bận. Bấm "Tải lại" để thử lại.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-        <button type="button" onclick="location.reload()" style="padding:10px 16px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font-weight:700;font-size:13.5px">🔄 Tải lại</button>
-        <button type="button" onclick="moTrucTiep()" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f2b5b;font-weight:700;font-size:13.5px">↗ Mở trực tiếp</button>
+        <button type="button" onclick="location.reload()" style="padding:10px 16px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font-weight:700;font-size:13.5px">Tải lại</button>
+        <button type="button" onclick="moTrucTiep()" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f2b5b;font-weight:700;font-size:13.5px">Mở trực tiếp</button>
         <button type="button" onclick="anSplash()" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#475569;font-weight:600;font-size:13.5px">Vẫn vào</button>
       </div>
     </div>
-    <div class="splash-tip">Hệ thống Điều hành & Quản lý Dự án Giao thông Trọng điểm</div>
   </div>
 
-  <!-- [187] KHUNG XEM TRƯỚC (chỉ điện thoại): danh sách dự án lần trước hiện ngay trong lúc Google đang tải -->
-<style>
-  /* [192] Khung xem trước dựng lại đúng giao diện Portal điện thoại: cùng nút, cùng ô tìm kiếm, cùng thanh đáy.
-     Lỗi cũ: khai báo font gộp "font:700 clamp(...) inherit" sai cú pháp nên trình duyệt bỏ cả dòng,
-     nút rơi về chữ mỏng 13px mặc định (khác Portal thật: chữ đậm, cỡ theo chiều rộng, tối đa 15,3px). */
-  #xt{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#dce2ec;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-  #xt-nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.18fr) minmax(0,.72fr);grid-template-rows:48px;gap:5px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;background:#eef2f7;border-bottom:1px solid #c3cee0}
-  #xt-nut button{display:flex;align-items:center;justify-content:center;height:48px;min-width:0;border:1.5px solid #8ea3c6;border-radius:12px;background:#fff;box-shadow:0 2px 4px rgba(15,43,91,.12);color:#17325e;font-family:inherit;font-weight:700;font-size:clamp(11.8px,3.7vw,15.3px);line-height:1.18;letter-spacing:-.2px;white-space:nowrap;padding:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
-  #xt-nut button.on{background:#1d4e9e;border-color:#163d7d;color:#fff;box-shadow:0 4px 10px rgba(29,78,158,.38)}
-  #xt-tim{display:flex;gap:8px;align-items:center;padding:10px 12px 0}
-  #xt-o{position:relative;flex:1;min-width:0}
-  #xt-o input{width:100%;height:42px;padding:0 12px 0 36px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:18.3px;font-family:inherit;color:#0f172a;outline:none;-webkit-appearance:none;appearance:none}
-  #xt-o span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:18px;color:#94a3b8;pointer-events:none}
-  #xt-loc{height:42px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#325DA4;font-family:inherit;font-weight:600;font-size:15px;opacity:.55}
-  #xt-tt{padding:8px 14px;font-size:13px;font-weight:600;color:#17438c;background:#fff7e0;margin-top:10px}
-  #xt-ds{flex:1;overflow-y:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
-  .xt-da{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:13px 16px;margin-bottom:12px;box-shadow:0 2px 5px rgba(15,23,42,.05)}
-  .xt-da b{display:block;font-size:16.3px;color:#0f2b5b;line-height:1.4;margin-bottom:5px}
-  .xt-da span{font-size:14.3px;color:#475569}
-  #xt-day{flex:0 0 auto;display:flex;height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(255,255,255,.98);border-top:1px solid #e2e8f0;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
-  #xt-day div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#64748b;font-size:15.3px;letter-spacing:-.1px}
-  #xt-day div.on{color:#325DA4;font-weight:700}
-  #xt-day svg{width:22px;height:22px;stroke:currentColor}
-</style>
-<div id="xt"><div id="xt-nut"></div>
-<div id="xt-tim"><div id="xt-o"><span>&#128269;</span><input id="xt-q" type="search" placeholder="Nhập tên dự án" autocomplete="off"></div><button id="xt-loc" type="button" disabled>Bộ lọc</button></div>
-<div id="xt-tt"></div><div id="xt-ds"></div>
-<div id="xt-day">
-<div class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dự án</div>
-<div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Báo cáo</div>
-<div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Tổ chức</div>
-<div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></svg>Cài đặt</div>
-</div></div>
-<script>
-(function(){
-  var KHOA = "QLXD_DANH_MUC", nhom = "", ma = "", dangMo = false;
-  var o = document.getElementById("xt");
-  window.addEventListener("message", function(ev){
-    var d = ev && ev.data;
-    if (!d || d.action !== "qlxd:danhMuc" || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
-    if (!Array.isArray(d.ds) || !d.ds.length || d.ds.length > 1000) return;
-    try { localStorage.setItem(KHOA, JSON.stringify({ luc: Date.now(), ds: d.ds })); } catch (_) {}
-  });
-  var ua = navigator.userAgent || "", ngan = Math.min(screen.width || 9999, screen.height || 9999);
-  if (!(/Android|iPhone|iPod|IEMobile|Windows Phone|Opera Mini|Zalo/i.test(ua) && ngan < 768)) return;
-  if (/[?&](caidat|setup)=1/.test(location.search)) return;
-  var kho = null; try { kho = JSON.parse(localStorage.getItem(KHOA) || "null"); } catch (_) {}
-  if (!kho || !Array.isArray(kho.ds) || !kho.ds.length || Date.now() - kho.luc > 7 * 864e5) return;
-
-  function gio(t){ var x = new Date(t), p = function(n){ return (n < 10 ? "0" : "") + n; };
-    return p(x.getHours()) + ":" + p(x.getMinutes()) + " " + p(x.getDate()) + "/" + p(x.getMonth() + 1); }
-  function bo(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
-  function trangThai(){
-    var ten = ""; kho.ds.forEach(function(d){ if (d.ma === ma) ten = d.ten; });
-    document.getElementById("xt-tt").textContent = ma ? "Đang mở: " + ten + "…" : "Đang cập nhật… (danh sách lưu lúc " + gio(kho.luc) + ")";
-  }
-  function ve(){
-    var tuKhoa = bo(document.getElementById("xt-q").value);
-    var ds = kho.ds.filter(function(d){ return (!nhom || d.nhom === nhom) && (!tuKhoa || bo(d.ten).indexOf(tuKhoa) >= 0); })
-      .sort(function(a, b){ return String(a.ten).localeCompare(String(b.ten), "vi", { numeric: true, sensitivity: "base" }); });
-    var khung = document.getElementById("xt-ds"); khung.textContent = "";
-    ds.forEach(function(d){
-      var the = document.createElement("div"), t = document.createElement("b"), s = document.createElement("span");
-      the.className = "xt-da"; t.textContent = d.ten;
-      s.textContent = (String(d.von).toUpperCase() === "PPP" ? "PPP" : "Đầu tư công") + " / "
-        + (d.gd === "cbdt" ? "Chuẩn bị đầu tư" : /lap_ct|chutruong|lapchutruong/.test(d.gd) ? "Lập chủ trương đầu tư" : "Thực hiện dự án");
-      the.appendChild(t); the.appendChild(s);
-      the.onclick = function(){ ma = d.ma; trangThai(); };
-      khung.appendChild(the);
-    });
-  }
-  [["A","Vành đai"],["B","Cao tốc"],["C","Quốc lộ"],["D","Trục chính"],["E","Cầu"]].forEach(function(n){
-    var b = document.createElement("button"); b.type = "button"; b.textContent = n[1];
-    b.onclick = function(){
-      nhom = nhom === n[0] ? "" : n[0]; ma = "";
-      [].forEach.call(b.parentNode.children, function(c){ c.className = ""; }); if (nhom) b.className = "on";
-      ve(); trangThai();
-    };
-    document.getElementById("xt-nut").appendChild(b);
-  });
-  document.getElementById("xt-q").oninput = function(){ ve(); };
-  ve(); trangThai(); o.style.display = "flex"; dangMo = true;
-
-  function gui(w, m, sau){
-    if (sau > 6) return; var n = 0; try { n = w.frames.length; } catch (_) { return; }
-    for (var i = 0; i < n; i++) { try { var c = w.frames[i]; c.postMessage(m, "*"); gui(c, m, sau + 1); } catch (_) {} }
-  }
-  /* Phần mềm thật đã sẵn sàng: chuyển lựa chọn xuống rồi gỡ khung tạm */
-  window.__dongXemTruoc = function(sanSang){
-    if (!dangMo) return; dangMo = false;
-    if (sanSang && (nhom || ma)) {
-      var m = { action: "qlxd:chonTuVo", id: Date.now(), nhom: nhom, ma: ma };
-      gui(window, m, 0);
-    }
-    o.style.display = "none";
-  };
-})();
-</script>
+  <!-- [193] Đã bỏ khung xem trước (#xt): chỉ còn MỘT giao diện là Portal thật; vỏ chỉ giữ màn chờ gọn. -->
 
   <!-- CONTAINER CHỨA IFRAME KHÔNG BANNER -->
   <div id="app-container">
@@ -402,20 +240,14 @@
     const urlInput = document.getElementById("webapp-url-input");
 
     /* ══ [167] SỐ LIỆU LẦN TRƯỚC ══ Phần mềm bên trong gửi 4 con số (tin qlxd:soLieu),
-       trang này cất trên máy người dùng và hiện ở màn hình chờ lần sau. Số cũ luôn
-       tô xám kèm giờ lấy để không bị nhầm là số mới. Quá 7 ngày thì không hiện. */
+       trang này cất trên máy người dùng và đưa lại cho Portal thật (tin qlxd:xinSo / qlxd:soCu) để Portal vẽ ngay.
+       Quá 7 ngày thì không dùng. */
+    try { localStorage.removeItem("QLXD_DANH_MUC"); } catch (_) {}   /* [193] danh mục của khung xem trước cũ, không còn dùng */
     var KHOA_SO = "QLXD_SO_GAN_NHAT", CAC_SO = ["tong", "hoanThanh", "trongHan", "treHan"];
     function soHopLe(s) {
       return !!s && typeof s.luc === "number" && s.tong > 0 && CAC_SO.every(function(k){
         return typeof s[k] === "number" && isFinite(s[k]) && s[k] >= 0;
       });
-    }
-    function hienSoCu() {
-      try {
-        var s = JSON.parse(localStorage.getItem(KHOA_SO) || "null");
-        if (!soHopLe(s) || Date.now() - s.luc > 7 * 24 * 3600 * 1000) return;
-        CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = s[k]; });
-      } catch (_) {}
     }
     /* ══ [192] KHO SỐ LIỆU BÁO CÁO Ở TRANG VỎ ══
        Trên iPhone khung Google bên trong không giữ được dữ liệu cất (đã ghi ở bản 169), nên mỗi lần mở
@@ -458,6 +290,35 @@
       }
     });
     var T0_TAI = Date.now();
+
+    /* ══ [194] MÁY BẢNG (iPad, Android tablet): KHÓA TỶ LỆ ══
+       Phần mềm luôn dựng ở một bề rộng thiết kế cố định (1100 px, giao diện máy tính) rồi phóng/thu ĐỀU cả hai chiều
+       theo bề rộng màn hình: nút to hay nhỏ theo màn hình, KHÔNG bị kéo dài hay bóp hẹp như trước.
+       Chiều cao khung tự bù theo tỷ lệ nên vẫn đầy màn hình. Điện thoại và máy tính không đổi. */
+    var BE_RONG_TK = 1100;
+    function laMayBang(){
+      var ua = navigator.userAgent || "";
+      if (/iPad/.test(ua)) return true;
+      if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+      return /Android/i.test(ua) && !/Mobile/i.test(ua);
+    }
+    function canKhung(){
+      var f = document.getElementById("app-frame"); if (!f) return;
+      var W = window.innerWidth || document.documentElement.clientWidth, H = window.innerHeight || document.documentElement.clientHeight;
+      if (!laMayBang() || W >= 1500 || W < 600) {
+        f.style.width = "100%"; f.style.height = "100%"; f.style.transform = ""; f.style.transformOrigin = "";
+        return;
+      }
+      var k = W / BE_RONG_TK;
+      f.style.width = BE_RONG_TK + "px";
+      f.style.height = Math.ceil(H / k) + "px";
+      f.style.transformOrigin = "0 0";
+      f.style.transform = "scale(" + k + ")";
+    }
+    canKhung();
+    window.addEventListener("resize", canKhung);
+    window.addEventListener("orientationchange", function(){ setTimeout(canKhung, 150); });
+
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
       if (!d || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
@@ -478,7 +339,6 @@
       document.getElementById("pt-thanh").style.width = p + "%";
       document.getElementById("pt-so").textContent = p + "%";
     }, 100);
-    hienSoCu();
 
     function khoiDong() {
       // 1. Kiểm tra tham số URL nếu người dùng muốn mở cài đặt lại (?caidat=1)
@@ -553,7 +413,6 @@
     var duongDanGoc = "", daHienPhanMem = false, henGac = [];
     function datTrangThai(chu){ var o = document.getElementById("splash-trangthai"); if (o) o.textContent = chu || ""; }
     function anSplash(sanSang){
-      if (window.__dongXemTruoc) window.__dongXemTruoc(sanSang !== false);
       splash.classList.add("hidden");
       henGac.forEach(clearTimeout); henGac = [];
     }
@@ -575,7 +434,7 @@
     function xongSplash(){
       if (daXongSplash) return;
       daXongSplash = true;
-      document.getElementById("so-moc").textContent = "Sẵn sàng";
+      
       veDich();
     }
     function moTrucTiep(){ if (duongDanGoc) location.href = duongDanGoc; }
@@ -587,11 +446,11 @@
       document.getElementById("splash-loader").style.display = "";
       datTrangThai("");
       henGac.push(setTimeout(function(){
-        if (!daHienPhanMem) datTrangThai("Mạng đang chậm, phần mềm vẫn đang tải…");
+        if (!daHienPhanMem) datTrangThai("Mạng đang chậm…");
       }, 8000));
       henGac.push(setTimeout(function(){
         if (daHienPhanMem) return;
-        datTrangThai("Máy chủ phản hồi chậm — đang tự kết nối lại…");
+        datTrangThai("Đang kết nối lại…");
         var moi = finalUrl.replace(/([?&]_cb=)\d+/, "$1" + Date.now());
         try { iframe.contentWindow.location.replace(moi); } catch(_) { iframe.src = moi; }
       }, 25000));
@@ -599,7 +458,6 @@
         if (daHienPhanMem) return;
         datTrangThai("");
         document.getElementById("splash-loader").style.display = "none";
-        if (window.__dongXemTruoc) window.__dongXemTruoc(false);
         document.getElementById("splash-loi").style.display = "block";
       }, 50000));
     }
@@ -615,13 +473,12 @@
           daHienPhanMem = true;
           henGac.forEach(clearTimeout); henGac = [];
           datTrangThai("");
-          henGac.push(setTimeout(xongSplash, 35000));
+          henGac.push(setTimeout(xongSplash, 15000));
         }
       } else if (d.action === "qlxd:sanSang") {
         daHienPhanMem = true;
         henGac.push(setTimeout(xongSplash, 6000));
       } else if (d.action === "qlxd:soLieu" && d.moi && soHopLe(d.so)) {
-        CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = d.so[k]; });
         xongSplash();
       } else if (d.action === "qlxd:khongChoSo") {
         if (!daXongSplash) { daXongSplash = true; veDich(); }
@@ -668,7 +525,11 @@
     (function chongVuotThoat(){
       var ua = navigator.userAgent || "";
       var ngan = Math.min(screen.width || 9999, screen.height || 9999);
-      var laDT = /Android|iPhone|iPod|IEMobile|Windows Phone|Opera Mini|Zalo/i.test(ua) && ngan < 900;
+      /* [193] Không chỉ dựa vào UA + kích thước màn hình: iPad chia đôi màn hình, hoặc "yêu cầu trang web cho máy tính"
+         (UA giả máy tính) vẫn là cảm ứng + cửa sổ hẹp. */
+      var cam = false; try { cam = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches); } catch (_) {}
+      var rong = Math.min(window.innerWidth || 9999, document.documentElement.clientWidth || 9999);
+      var laDT = (/Android|iPhone|iPod|IEMobile|Windows Phone|Opera Mini|Zalo/i.test(ua) && ngan < 900) || (cam && rong < 768);
       if (!laDT) return;
       var dangGiu = false, lanVuot = 0, henGiu = 0, choThoat = false;
       function datGiu(){
@@ -761,7 +622,7 @@
         if (!duongDanGoc || soLan >= 3) return;
         soLan++; coNhip = false; lo = 0;
         var moi = iframe.cloneNode(false); moi.removeAttribute("src");
-        iframe.parentNode.replaceChild(moi, iframe); iframe = moi;
+        iframe.parentNode.replaceChild(moi, iframe); iframe = moi; try { canKhung(); } catch(_) {}
         splash.classList.remove("hidden");
         taiPhanMem(duongDanGoc);
       }
