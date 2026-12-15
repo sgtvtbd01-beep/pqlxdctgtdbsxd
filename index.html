@@ -274,17 +274,37 @@
 
   <!-- [187] KHUNG XEM TRƯỚC (chỉ điện thoại): danh sách dự án lần trước hiện ngay trong lúc Google đang tải -->
 <style>
-  #xt{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#dce2ec;font-family:inherit}
-  #xt-nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.18fr) minmax(0,.72fr);gap:5px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;background:#eef2f7;border-bottom:1px solid #c3cee0}
-  #xt-nut button{height:48px;border:1.5px solid #8ea3c6;border-radius:12px;background:#fff;color:#17325e;font:700 clamp(11.8px,3.7vw,15.3px) inherit;font-family:inherit;white-space:nowrap;padding:0}
-  #xt-nut button.on{background:#1d4e9e;border-color:#163d7d;color:#fff}
-  #xt-tt{padding:8px 14px;font-size:13px;font-weight:600;color:#17438c;background:#fff7e0}
+  /* [192] Khung xem trước dựng lại đúng giao diện Portal điện thoại: cùng nút, cùng ô tìm kiếm, cùng thanh đáy.
+     Lỗi cũ: khai báo font gộp "font:700 clamp(...) inherit" sai cú pháp nên trình duyệt bỏ cả dòng,
+     nút rơi về chữ mỏng 13px mặc định (khác Portal thật: chữ đậm, cỡ theo chiều rộng, tối đa 15,3px). */
+  #xt{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#dce2ec;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  #xt-nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.18fr) minmax(0,.72fr);grid-template-rows:48px;gap:5px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;background:#eef2f7;border-bottom:1px solid #c3cee0}
+  #xt-nut button{display:flex;align-items:center;justify-content:center;height:48px;min-width:0;border:1.5px solid #8ea3c6;border-radius:12px;background:#fff;box-shadow:0 2px 4px rgba(15,43,91,.12);color:#17325e;font-family:inherit;font-weight:700;font-size:clamp(11.8px,3.7vw,15.3px);line-height:1.18;letter-spacing:-.2px;white-space:nowrap;padding:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+  #xt-nut button.on{background:#1d4e9e;border-color:#163d7d;color:#fff;box-shadow:0 4px 10px rgba(29,78,158,.38)}
+  #xt-tim{display:flex;gap:8px;align-items:center;padding:10px 12px 0}
+  #xt-o{position:relative;flex:1;min-width:0}
+  #xt-o input{width:100%;height:42px;padding:0 12px 0 36px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;font-size:18.3px;font-family:inherit;color:#0f172a;outline:none;-webkit-appearance:none;appearance:none}
+  #xt-o span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:18px;color:#94a3b8;pointer-events:none}
+  #xt-loc{height:42px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#325DA4;font-family:inherit;font-weight:600;font-size:15px;opacity:.55}
+  #xt-tt{padding:8px 14px;font-size:13px;font-weight:600;color:#17438c;background:#fff7e0;margin-top:10px}
   #xt-ds{flex:1;overflow-y:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
-  .xt-da{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:13px 16px;margin-bottom:12px}
+  .xt-da{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:13px 16px;margin-bottom:12px;box-shadow:0 2px 5px rgba(15,23,42,.05)}
   .xt-da b{display:block;font-size:16.3px;color:#0f2b5b;line-height:1.4;margin-bottom:5px}
   .xt-da span{font-size:14.3px;color:#475569}
+  #xt-day{flex:0 0 auto;display:flex;height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(255,255,255,.98);border-top:1px solid #e2e8f0;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+  #xt-day div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#64748b;font-size:15.3px;letter-spacing:-.1px}
+  #xt-day div.on{color:#325DA4;font-weight:700}
+  #xt-day svg{width:22px;height:22px;stroke:currentColor}
 </style>
-<div id="xt"><div id="xt-nut"></div><div id="xt-tt"></div><div id="xt-ds"></div></div>
+<div id="xt"><div id="xt-nut"></div>
+<div id="xt-tim"><div id="xt-o"><span>&#128269;</span><input id="xt-q" type="search" placeholder="Nhập tên dự án" autocomplete="off"></div><button id="xt-loc" type="button" disabled>Bộ lọc</button></div>
+<div id="xt-tt"></div><div id="xt-ds"></div>
+<div id="xt-day">
+<div class="on"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dự án</div>
+<div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Báo cáo</div>
+<div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Tổ chức</div>
+<div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></svg>Cài đặt</div>
+</div></div>
 <script>
 (function(){
   var KHOA = "QLXD_DANH_MUC", nhom = "", ma = "", dangMo = false;
@@ -303,12 +323,14 @@
 
   function gio(t){ var x = new Date(t), p = function(n){ return (n < 10 ? "0" : "") + n; };
     return p(x.getHours()) + ":" + p(x.getMinutes()) + " " + p(x.getDate()) + "/" + p(x.getMonth() + 1); }
+  function bo(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
   function trangThai(){
     var ten = ""; kho.ds.forEach(function(d){ if (d.ma === ma) ten = d.ten; });
     document.getElementById("xt-tt").textContent = ma ? "Đang mở: " + ten + "…" : "Đang cập nhật… (danh sách lưu lúc " + gio(kho.luc) + ")";
   }
   function ve(){
-    var ds = kho.ds.filter(function(d){ return !nhom || d.nhom === nhom; })
+    var tuKhoa = bo(document.getElementById("xt-q").value);
+    var ds = kho.ds.filter(function(d){ return (!nhom || d.nhom === nhom) && (!tuKhoa || bo(d.ten).indexOf(tuKhoa) >= 0); })
       .sort(function(a, b){ return String(a.ten).localeCompare(String(b.ten), "vi", { numeric: true, sensitivity: "base" }); });
     var khung = document.getElementById("xt-ds"); khung.textContent = "";
     ds.forEach(function(d){
@@ -330,6 +352,7 @@
     };
     document.getElementById("xt-nut").appendChild(b);
   });
+  document.getElementById("xt-q").oninput = function(){ ve(); };
   ve(); trangThai(); o.style.display = "flex"; dangMo = true;
 
   function gui(w, m, sau){
@@ -394,6 +417,46 @@
         CAC_SO.forEach(function(k){ document.getElementById("so-" + k).textContent = s[k]; });
       } catch (_) {}
     }
+    /* ══ [192] KHO SỐ LIỆU BÁO CÁO Ở TRANG VỎ ══
+       Trên iPhone khung Google bên trong không giữ được dữ liệu cất (đã ghi ở bản 169), nên mỗi lần mở
+       tab Báo cáo là trống tới khi máy chủ trả số. Trang vỏ thuộc tên miền riêng nên cất được:
+       - Báo cáo gửi lên (qlxd:catBaoCao) bản đủ hồ sơ vừa tải; vỏ cất vào IndexedDB của github.io.
+       - Báo cáo mở lên hỏi (qlxd:xinBaoCao); vỏ trả bản đã cất để vẽ ngay, rồi Báo cáo tự cập nhật ngầm.
+       Chỉ nhận/gửi với khung googleusercontent.com. Quá 14 ngày hoặc quá 8 MB thì bỏ. */
+    var BC_DB = "QLXD_VO", BC_KHO = "bc", BC_HAN = 14 * 24 * 3600 * 1000, BC_TOI_DA = 8e6;
+    function bcMo(cb){
+      try {
+        var rq = indexedDB.open(BC_DB, 1);
+        rq.onupgradeneeded = function(){ try { rq.result.createObjectStore(BC_KHO); } catch (_) {} };
+        rq.onsuccess = function(){ cb(rq.result); };
+        rq.onerror = function(){ cb(null); };
+      } catch (_) { cb(null); }
+    }
+    function bcDoc(cb){
+      bcMo(function(db){
+        if (!db) return cb(null);
+        try {
+          var r = db.transaction(BC_KHO, "readonly").objectStore(BC_KHO).get("moi");
+          r.onsuccess = function(){ var v = r.result; cb(v && Array.isArray(v.recs) && v.recs.length && Date.now() - v.luc < BC_HAN ? v : null); };
+          r.onerror = function(){ cb(null); };
+        } catch (_) { cb(null); }
+      });
+    }
+    function bcGhi(v){ bcMo(function(db){ if (!db) return; try { db.transaction(BC_KHO, "readwrite").objectStore(BC_KHO).put(v, "moi"); } catch (_) {} }); }
+    window.addEventListener("message", function(ev){
+      var d = ev && ev.data;
+      if (!d || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+      if (d.action === "qlxd:catBaoCao") {
+        if (!Array.isArray(d.recs) || !d.recs.length || d.recs.length > 20000) return;
+        try { if (JSON.stringify(d.recs).length > BC_TOI_DA) return; } catch (_) { return; }
+        bcGhi({ recs: d.recs, stamp: d.stamp || null, luc: typeof d.luc === "number" ? d.luc : Date.now() });
+      } else if (d.action === "qlxd:xinBaoCao" && ev.source) {
+        var nguon = ev.source, goc = ev.origin;
+        bcDoc(function(v){
+          try { nguon.postMessage({ action: "qlxd:baoCaoCu", co: !!v, recs: v ? v.recs : null, stamp: v ? v.stamp : null, luc: v ? v.luc : 0 }, goc); } catch (_) {}
+        });
+      }
+    });
     var T0_TAI = Date.now();
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
