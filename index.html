@@ -272,6 +272,82 @@
     <div class="splash-tip">Hệ thống Điều hành & Quản lý Dự án Giao thông Trọng điểm</div>
   </div>
 
+  <!-- [187] KHUNG XEM TRƯỚC (chỉ điện thoại): danh sách dự án lần trước hiện ngay trong lúc Google đang tải -->
+<style>
+  #xt{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:#dce2ec;font-family:inherit}
+  #xt-nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.18fr) minmax(0,.72fr);gap:5px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;background:#eef2f7;border-bottom:1px solid #c3cee0}
+  #xt-nut button{height:48px;border:1.5px solid #8ea3c6;border-radius:12px;background:#fff;color:#17325e;font:700 clamp(11.8px,3.7vw,15.3px) inherit;font-family:inherit;white-space:nowrap;padding:0}
+  #xt-nut button.on{background:#1d4e9e;border-color:#163d7d;color:#fff}
+  #xt-tt{padding:8px 14px;font-size:13px;font-weight:600;color:#17438c;background:#fff7e0}
+  #xt-ds{flex:1;overflow-y:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
+  .xt-da{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:13px 16px;margin-bottom:12px}
+  .xt-da b{display:block;font-size:16.3px;color:#0f2b5b;line-height:1.4;margin-bottom:5px}
+  .xt-da span{font-size:14.3px;color:#475569}
+</style>
+<div id="xt"><div id="xt-nut"></div><div id="xt-tt"></div><div id="xt-ds"></div></div>
+<script>
+(function(){
+  var KHOA = "QLXD_DANH_MUC", nhom = "", ma = "", dangMo = false;
+  var o = document.getElementById("xt");
+  window.addEventListener("message", function(ev){
+    var d = ev && ev.data;
+    if (!d || d.action !== "qlxd:danhMuc" || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+    if (!Array.isArray(d.ds) || !d.ds.length || d.ds.length > 1000) return;
+    try { localStorage.setItem(KHOA, JSON.stringify({ luc: Date.now(), ds: d.ds })); } catch (_) {}
+  });
+  var ua = navigator.userAgent || "", ngan = Math.min(screen.width || 9999, screen.height || 9999);
+  if (!(/Android|iPhone|iPod|IEMobile|Windows Phone|Opera Mini|Zalo/i.test(ua) && ngan < 768)) return;
+  if (/[?&](caidat|setup)=1/.test(location.search)) return;
+  var kho = null; try { kho = JSON.parse(localStorage.getItem(KHOA) || "null"); } catch (_) {}
+  if (!kho || !Array.isArray(kho.ds) || !kho.ds.length || Date.now() - kho.luc > 7 * 864e5) return;
+
+  function gio(t){ var x = new Date(t), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return p(x.getHours()) + ":" + p(x.getMinutes()) + " " + p(x.getDate()) + "/" + p(x.getMonth() + 1); }
+  function trangThai(){
+    var ten = ""; kho.ds.forEach(function(d){ if (d.ma === ma) ten = d.ten; });
+    document.getElementById("xt-tt").textContent = ma ? "Đang mở: " + ten + "…" : "Đang cập nhật… (danh sách lưu lúc " + gio(kho.luc) + ")";
+  }
+  function ve(){
+    var ds = kho.ds.filter(function(d){ return !nhom || d.nhom === nhom; })
+      .sort(function(a, b){ return String(a.ten).localeCompare(String(b.ten), "vi", { numeric: true, sensitivity: "base" }); });
+    var khung = document.getElementById("xt-ds"); khung.textContent = "";
+    ds.forEach(function(d){
+      var the = document.createElement("div"), t = document.createElement("b"), s = document.createElement("span");
+      the.className = "xt-da"; t.textContent = d.ten;
+      s.textContent = (String(d.von).toUpperCase() === "PPP" ? "PPP" : "Đầu tư công") + " / "
+        + (d.gd === "cbdt" ? "Chuẩn bị đầu tư" : /lap_ct|chutruong|lapchutruong/.test(d.gd) ? "Lập chủ trương đầu tư" : "Thực hiện dự án");
+      the.appendChild(t); the.appendChild(s);
+      the.onclick = function(){ ma = d.ma; trangThai(); };
+      khung.appendChild(the);
+    });
+  }
+  [["A","Vành đai"],["B","Cao tốc"],["C","Quốc lộ"],["D","Trục chính"],["E","Cầu"]].forEach(function(n){
+    var b = document.createElement("button"); b.type = "button"; b.textContent = n[1];
+    b.onclick = function(){
+      nhom = nhom === n[0] ? "" : n[0]; ma = "";
+      [].forEach.call(b.parentNode.children, function(c){ c.className = ""; }); if (nhom) b.className = "on";
+      ve(); trangThai();
+    };
+    document.getElementById("xt-nut").appendChild(b);
+  });
+  ve(); trangThai(); o.style.display = "flex"; dangMo = true;
+
+  function gui(w, m, sau){
+    if (sau > 6) return; var n = 0; try { n = w.frames.length; } catch (_) { return; }
+    for (var i = 0; i < n; i++) { try { var c = w.frames[i]; c.postMessage(m, "*"); gui(c, m, sau + 1); } catch (_) {} }
+  }
+  /* Phần mềm thật đã sẵn sàng: chuyển lựa chọn xuống rồi gỡ khung tạm */
+  window.__dongXemTruoc = function(sanSang){
+    if (!dangMo) return; dangMo = false;
+    if (sanSang && (nhom || ma)) {
+      var m = { action: "qlxd:chonTuVo", id: Date.now(), nhom: nhom, ma: ma };
+      gui(window, m, 0);
+    }
+    o.style.display = "none";
+  };
+})();
+</script>
+
   <!-- CONTAINER CHỨA IFRAME KHÔNG BANNER -->
   <div id="app-container">
     <iframe id="app-frame" allow="fullscreen; geolocation; camera; clipboard-read; clipboard-write"></iframe>
@@ -413,7 +489,8 @@
            người dùng không bao giờ bị kẹt ở trang trắng không có lối ra. */
     var duongDanGoc = "", daHienPhanMem = false, henGac = [];
     function datTrangThai(chu){ var o = document.getElementById("splash-trangthai"); if (o) o.textContent = chu || ""; }
-    function anSplash(){
+    function anSplash(sanSang){
+      if (window.__dongXemTruoc) window.__dongXemTruoc(sanSang !== false);
       splash.classList.add("hidden");
       henGac.forEach(clearTimeout); henGac = [];
     }
@@ -429,7 +506,7 @@
       var h = setInterval(function(){
         var k = Math.min(1, (Date.now() - bd) / dai), p = Math.round(tu + (100 - tu) * k);
         o.textContent = p + "%"; th.style.width = p + "%";
-        if (k >= 1) { clearInterval(h); anSplash(); }
+        if (k >= 1) { clearInterval(h); anSplash(true); }
       }, 30);
     }
     function xongSplash(){
@@ -459,6 +536,7 @@
         if (daHienPhanMem) return;
         datTrangThai("");
         document.getElementById("splash-loader").style.display = "none";
+        if (window.__dongXemTruoc) window.__dongXemTruoc(false);
         document.getElementById("splash-loi").style.display = "block";
       }, 50000));
     }
@@ -485,7 +563,7 @@
       } else if (d.action === "qlxd:khongChoSo") {
         if (!daXongSplash) { daXongSplash = true; veDich(); }
       } else if (d.action === "qlxd:loi") {
-        anSplash();
+        anSplash(false);
       } else if (d.action === "qlxd:taiLai") {
         /* Nút "Tải lại" bên trong phần mềm: tải lại cả trang này (sạch sẽ nhất) */
         location.reload();
