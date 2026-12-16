@@ -91,7 +91,7 @@
       transition:opacity .3s ease, visibility .3s; color:#0f172a; }
     #splash-screen.hidden { opacity:0; visibility:hidden; pointer-events:none; }
     /* [200] Bìa mở phần mềm: logo, tên đơn vị, số liệu lần trước, 4 mục, MỘT số % */
-    #bia { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:env(safe-area-inset-top) 18px 48px; text-align:center; }
+    #bia { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom); text-align:center; }
     .bia-logo { width:104px; height:104px; object-fit:contain; border-radius:50%; background:#fff; box-shadow:0 8px 24px rgba(15,43,91,.14); margin-bottom:16px; }
     .bia-phong { font-size:19px; font-weight:800; color:#1e3a8a; }
     .bia-so-so { font-size:13.5px; color:#475569; margin-top:4px; }
@@ -100,17 +100,9 @@
     #bia-so div { background:#fff; border-radius:12px; padding:9px 3px; display:flex; flex-direction:column; justify-content:space-between; }
     #bia-so small { display:block; font-size:11px; font-weight:700; color:#64748b; }
     #bia-so b { display:block; font-size:24px; margin-top:4px; color:#0f172a; }
-    #pt-so { position:absolute; left:0; right:0; bottom:calc(98px + env(safe-area-inset-bottom)); text-align:center; font-size:15px; font-weight:800; color:#1d4ed8; z-index:6; }
-    #splash-screen.co-gd #pt-so { left:auto; right:10px; bottom:calc(72px + env(safe-area-inset-bottom)); background:#fff; border-radius:999px; padding:5px 11px; box-shadow:0 2px 10px rgba(15,43,91,.2); }
-    #bia-nav { flex:0 0 auto; display:flex; justify-content:space-around; align-items:center; background:#fff; border-top:1px solid #e2e8f0; height:calc(58px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); }
-    .bia-nut { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11.5px; font-weight:600; color:#64748b; }
-    .bia-nut svg { width:22px; height:22px; }
-    .bia-nut.chon { color:#1d4ed8; }
-    /* [195] bản chụp giao diện lần trước: khung chỉ-xem phủ kín, che khung xám */
-    #sk-gd { position:absolute; top:0; left:0; width:100%; height:100%; border:0; background:#fff; z-index:5; pointer-events:none; }
-    #splash-screen.co-gd > #bia, #splash-screen.co-gd > #bia-nav { display:none; }
-    #splash-screen.co-gd #splash-trangthai { z-index:6; }
-    #splash-screen.co-gd #splash-loi { z-index:7; }
+    #bia-thanh { width:min(260px,70vw); height:7px; border-radius:7px; background:#dbe4f3; overflow:hidden; margin-top:12px; }
+    #pt-thanh { display:block; height:100%; width:1%; border-radius:7px; background:#2563eb; transition:width .25s linear; }
+    #pt-so { display:block; margin-top:28px; font-size:22px; font-weight:800; color:#1d4ed8; }
     #splash-trangthai { position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom)); text-align:center; font-size:12.5px; color:#64748b; padding:0 20px; z-index:2; }
     #splash-loi { display:none; position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(340px,88vw); background:#fff; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(15,43,91,.18); text-align:center; z-index:4; }
     .splash-loader { display:none !important; }
@@ -198,20 +190,20 @@
 
   <!-- [194] KHUNG XƯƠNG HIỆN NGAY (không chữ trạng thái, không số) -->
   <div id="splash-screen">
-    <i id="pt-thanh" hidden></i><span id="so-moc" hidden></span>
+    <span id="so-moc" hidden></span>
     <div id="bia">
       <img src="logo_sxd_official.png" alt="" class="bia-logo" onerror="this.style.display='none'" />
       <div class="bia-phong">PHÒNG XÂY DỰNG ĐƯỜNG BỘ</div>
       <div class="bia-so-so">Sở Xây dựng Thành phố Hồ Chí Minh</div>
-      <div id="bia-so" hidden>
-        <div><small>Tổng hồ sơ</small><b data-so="tong"></b></div>
-        <div><small>Hoàn thành</small><b data-so="hoanThanh"></b></div>
-        <div><small>Đang xử lý trong hạn</small><b data-so="trongHan"></b></div>
-        <div><small>Đang xử lý trễ hạn</small><b data-so="treHan"></b></div>
+      <div id="bia-so">
+        <div><small>Tổng hồ sơ</small><b data-so="tong">659</b></div>
+        <div><small>Hoàn thành</small><b data-so="hoanThanh">274</b></div>
+        <div><small>Đang xử lý trong hạn</small><b data-so="trongHan">63</b></div>
+        <div><small>Đang xử lý trễ hạn</small><b data-so="treHan">322</b></div>
       </div>
+      <span id="pt-so">1%</span>
+      <div id="bia-thanh"><i id="pt-thanh"></i></div>
     </div>
-    <span id="pt-so">1%</span>
-    <div id="bia-nav"><div class="bia-nut chon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Dự án</span></div><div class="bia-nut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><span>Báo cáo</span></div><div class="bia-nut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Tổ chức</span></div><div class="bia-nut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Cài đặt</span></div></div>
     <div class="splash-loader" id="splash-loader"></div>
     <div id="splash-trangthai"></div>
     <div id="splash-loi">
@@ -312,17 +304,6 @@
     });
     var T0_TAI = Date.now();
 
-    /* [200] Số liệu lần trước hiện ngay trên bìa (cũ quá 7 ngày thì bỏ), không kèm dòng chú thích */
-    (function veSoCu(){
-      try {
-        var s = JSON.parse(localStorage.getItem(KHOA_SO) || "null");
-        if (!soHopLe(s) || Date.now() - s.luc > 7 * 24 * 3600 * 1000) return;
-        var o = document.getElementById("bia-so");
-        CAC_SO.forEach(function(k){ o.querySelector('[data-so="' + k + '"]').textContent = s[k]; });
-        o.hidden = false;
-      } catch (_) {}
-    })();
-
     /* ══ [195] GIAO DIỆN CŨ HIỆN NGAY ══
        Portal thật, sau khi dựng xong ở lần mở trước, gửi lên đây bản chụp CHÍNH giao diện đang hiện (HTML + CSS + số liệu lúc đó,
        đã bỏ mã chạy). Vỏ cất vào IndexedDB (github.io giữ được cả trên iPhone). Lần mở sau vỏ dựng ngay bản chụp ấy trong khung
@@ -346,21 +327,13 @@
       var ds = [], cur = kho.openCursor(); cur.onsuccess = function(){ var c = cur.result; if (c) { ds.push([c.key, (/^w\d+$/.test(c.key) && c.value && c.value.luc) || 0]); c.continue(); return; }
         ds.sort(function(a, b){ return b[1] - a[1]; }); ds.forEach(function(x, i){ if (i >= 3 || !x[1]) kho.delete(x[0]); }); };
     } catch (_) {} }); }
-    (function dungBanChup(){
-      var sp = document.getElementById("splash-screen"), xong = false;
-      var failsafe = setTimeout(function(){ xong = true; }, 2000);
-      gdDoc(function(v){
-        if (xong) return; xong = true; clearTimeout(failsafe);
-        if (!v) return;
-        try {
-          var f = document.createElement("iframe");
-          f.id = "sk-gd"; f.setAttribute("sandbox", ""); f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
-          f.srcdoc = v.html;
-          sp.insertBefore(f, sp.firstChild);
-          sp.classList.add("co-gd");
-        } catch (_) {}
-      });
-    })();
+    /* [201] 4 ô số trên bìa KHÔNG BAO GIỜ để trống: dùng số lần trước cất trên máy (cũ bao lâu cũng dùng);
+       máy mở lần đầu dùng số chốt ghi sẵn trong trang (16/12/2026). Có số mới thì thay ngay. */
+    function veSo(s) {
+      if (!soHopLe(s)) return;
+      CAC_SO.forEach(function(k){ var o = document.querySelector('#bia-so [data-so="' + k + '"]'); if (o) o.textContent = s[k]; });
+    }
+    try { veSo(JSON.parse(localStorage.getItem(KHOA_SO) || "null")); } catch (_) {}
 
     /* [195] Đã GỠ khóa tỷ lệ máy bảng của bản 194 (thu/phóng cả khung bằng transform: scale làm nút đổi cỡ, ô số liệu dồn lệch trên iPad).
        Khung phần mềm luôn rộng 100% x cao 100% màn hình; Portal tự co giãn bố cục. */
@@ -373,7 +346,7 @@
       var d = ev && ev.data;
       if (!d || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
       try {
-        if (d.action === "qlxd:soLieu" && soHopLe(d.so)) localStorage.setItem(KHOA_SO, JSON.stringify(d.so));
+        if (d.action === "qlxd:soLieu" && soHopLe(d.so)) { localStorage.setItem(KHOA_SO, JSON.stringify(d.so)); veSo(d.so); }
         if (d.action === "qlxd:tgNap" && d.ms > 0) localStorage.setItem("QLXD_TG_NAP", d.ms);
         if (d.action === "qlxd:xinSo" && ev.source) {
           var s = JSON.parse(localStorage.getItem(KHOA_SO) || "null");
@@ -531,15 +504,15 @@
           daHienPhanMem = true;
           henGac.forEach(clearTimeout); henGac = []; henXong = null;
           datTrangThai("");
-          datHenXong(15000);
+          datHenXong(60000);   /* [201] dự phòng; bình thường gỡ theo qlxd:sanSang */
         }
       } else if (d.action === "qlxd:sanSang") {
         daHienPhanMem = true;
-        datHenXong(6000);
+        datHenXong(900);   /* [201] chờ màn khởi động bên trong tắt hẳn (0,6 giây) rồi mới mở, không nháy */
       } else if (d.action === "qlxd:soLieu" && d.moi && soHopLe(d.so)) {
-        xongSplash();
+        datHenXong(2000);
       } else if (d.action === "qlxd:khongChoSo") {
-        if (!daXongSplash) { daXongSplash = true; veDich(); }
+        datHenXong(2000);
       } else if (d.action === "qlxd:loi") {
         anSplash(false);
       } else if (d.action === "qlxd:taiLai") {
