@@ -100,7 +100,8 @@
     /* [195] bản chụp giao diện lần trước: khung chỉ-xem phủ kín, che khung xám */
     #splash-screen.gd-doc > #sk-main, #splash-screen.gd-doc > #sk-side, #splash-screen.gd-doc > #sk-nav, #splash-screen.gd-doc > #sk-bar { visibility:hidden; }
     #sk-gd { position:absolute; top:0; left:0; width:100%; height:100%; border:0; background:#fff; z-index:5; pointer-events:none; }
-    #splash-screen.co-gd > #sk-main, #splash-screen.co-gd > #sk-side, #splash-screen.co-gd > #sk-nav, #splash-screen.co-gd > #sk-bar { display:none; }
+    #splash-screen.co-gd > #sk-main, #splash-screen.co-gd > #sk-side, #splash-screen.co-gd > #sk-nav { display:none; }
+    #splash-screen.co-gd > #sk-bar { z-index:6; }
     #splash-screen.co-gd #splash-trangthai { z-index:6; }
     #splash-screen.co-gd #splash-loi { z-index:7; }
     #splash-trangthai { position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom)); text-align:center; font-size:12.5px; color:#64748b; padding:0 20px; z-index:2; }
@@ -438,7 +439,7 @@
     function datTrangThai(chu){ var o = document.getElementById("splash-trangthai"); if (o) o.textContent = chu || ""; }
     function anSplash(sanSang){
       splash.classList.add("hidden");
-      henGac.forEach(clearTimeout); henGac = [];
+      henGac.forEach(clearTimeout); henGac = []; henXong = null;
     }
     var daXongSplash = false;
     /* [178] Nhớ thời gian tải thật; đi nốt đến 100% cho đều rồi mới ẩn */
@@ -455,6 +456,14 @@
         if (k >= 1) { clearInterval(h); anSplash(true); }
       }, 30);
     }
+    var henXong = null, henXongDen = 0;
+    /* [196] Một bộ đếm duy nhất cho việc gỡ màn chờ: giữ mốc đến SỚM hơn */
+    function datHenXong(ms){
+      var den = Date.now() + ms;
+      if (henXong && henXongDen <= den) return;
+      if (henXong) clearTimeout(henXong);
+      henXongDen = den; henXong = setTimeout(xongSplash, ms); henGac.push(henXong);
+    }
     function xongSplash(){
       if (daXongSplash) return;
       daXongSplash = true;
@@ -464,7 +473,7 @@
     function moTrucTiep(){ if (duongDanGoc) location.href = duongDanGoc; }
     window.anSplash = anSplash; window.moTrucTiep = moTrucTiep;
     function canhGacKhoiDong(finalUrl){
-      henGac.forEach(clearTimeout); henGac = [];
+      henGac.forEach(clearTimeout); henGac = []; henXong = null;
       daHienPhanMem = false; daXongSplash = false;
       document.getElementById("splash-loi").style.display = "none";
       document.getElementById("splash-loader").style.display = "";
@@ -495,13 +504,13 @@
       if (d.action === "qlxd:daHien") {
         if (!daHienPhanMem) {
           daHienPhanMem = true;
-          henGac.forEach(clearTimeout); henGac = [];
+          henGac.forEach(clearTimeout); henGac = []; henXong = null;
           datTrangThai("");
-          henGac.push(setTimeout(xongSplash, 15000));
+          datHenXong(15000);
         }
       } else if (d.action === "qlxd:sanSang") {
         daHienPhanMem = true;
-        henGac.push(setTimeout(xongSplash, 6000));
+        datHenXong(6000);
       } else if (d.action === "qlxd:soLieu" && d.moi && soHopLe(d.so)) {
         xongSplash();
       } else if (d.action === "qlxd:khongChoSo") {
