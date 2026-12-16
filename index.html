@@ -97,6 +97,12 @@
       #sk-nav { display:none; }
       .sk-chips i { width:96px; }
     }
+    /* [195] bản chụp giao diện lần trước: khung chỉ-xem phủ kín, che khung xám */
+    #splash-screen.gd-doc > #sk-main, #splash-screen.gd-doc > #sk-side, #splash-screen.gd-doc > #sk-nav, #splash-screen.gd-doc > #sk-bar { visibility:hidden; }
+    #sk-gd { position:absolute; top:0; left:0; width:100%; height:100%; border:0; background:#fff; z-index:5; pointer-events:none; }
+    #splash-screen.co-gd > #sk-main, #splash-screen.co-gd > #sk-side, #splash-screen.co-gd > #sk-nav, #splash-screen.co-gd > #sk-bar { display:none; }
+    #splash-screen.co-gd #splash-trangthai { z-index:6; }
+    #splash-screen.co-gd #splash-loi { z-index:7; }
     #splash-trangthai { position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom)); text-align:center; font-size:12.5px; color:#64748b; padding:0 20px; z-index:2; }
     #splash-loi { display:none; position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(340px,88vw); background:#fff; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(15,43,91,.18); text-align:center; z-index:4; }
     .splash-loader { display:none !important; }
@@ -258,8 +264,8 @@
     var BC_DB = "QLXD_VO", BC_KHO = "bc", BC_HAN = 14 * 24 * 3600 * 1000, BC_TOI_DA = 8e6;
     function bcMo(cb){
       try {
-        var rq = indexedDB.open(BC_DB, 1);
-        rq.onupgradeneeded = function(){ try { rq.result.createObjectStore(BC_KHO); } catch (_) {} };
+        var rq = indexedDB.open(BC_DB, 2);
+        rq.onupgradeneeded = function(){ try { var d = rq.result; if (!d.objectStoreNames.contains(BC_KHO)) d.createObjectStore(BC_KHO); if (!d.objectStoreNames.contains("gd")) d.createObjectStore("gd"); } catch (_) {} };
         rq.onsuccess = function(){ cb(rq.result); };
         rq.onerror = function(){ cb(null); };
       } catch (_) { cb(null); }
@@ -278,7 +284,10 @@
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
       if (!d || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
-      if (d.action === "qlxd:catBaoCao") {
+      if (d.action === "qlxd:catGiaoDien") {
+        if (typeof d.html !== "string" || d.html.length < 2000 || d.html.length > GD_TOI_DA) return;
+        gdGhi(gdLoai(), { html: d.html, luc: Date.now(), w: window.innerWidth || 0 });
+      } else if (d.action === "qlxd:catBaoCao") {
         if (!Array.isArray(d.recs) || !d.recs.length || d.recs.length > 20000) return;
         try { if (JSON.stringify(d.recs).length > BC_TOI_DA) return; } catch (_) { return; }
         bcGhi({ recs: d.recs, stamp: d.stamp || null, luc: typeof d.luc === "number" ? d.luc : Date.now() });
@@ -291,33 +300,48 @@
     });
     var T0_TAI = Date.now();
 
-    /* ══ [194] MÁY BẢNG (iPad, Android tablet): KHÓA TỶ LỆ ══
-       Phần mềm luôn dựng ở một bề rộng thiết kế cố định (1100 px, giao diện máy tính) rồi phóng/thu ĐỀU cả hai chiều
-       theo bề rộng màn hình: nút to hay nhỏ theo màn hình, KHÔNG bị kéo dài hay bóp hẹp như trước.
-       Chiều cao khung tự bù theo tỷ lệ nên vẫn đầy màn hình. Điện thoại và máy tính không đổi. */
-    var BE_RONG_TK = 1100;
-    function laMayBang(){
-      var ua = navigator.userAgent || "";
-      if (/iPad/.test(ua)) return true;
-      if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
-      return /Android/i.test(ua) && !/Mobile/i.test(ua);
+    /* ══ [195] GIAO DIỆN CŨ HIỆN NGAY ══
+       Portal thật, sau khi dựng xong ở lần mở trước, gửi lên đây bản chụp CHÍNH giao diện đang hiện (HTML + CSS + số liệu lúc đó,
+       đã bỏ mã chạy). Vỏ cất vào IndexedDB (github.io giữ được cả trên iPhone). Lần mở sau vỏ dựng ngay bản chụp ấy trong khung
+       chỉ-xem (sandbox, không chạy mã) trong khi Portal thật tải ngầm; Portal thật xong thì thay vào, nhìn như cũ, chỉ số mới cập nhật.
+       Chưa có bản chụp (lần đầu / xóa dữ liệu trang) thì dùng khung xám như bản 194. Quá 14 ngày hoặc quá 4 MB thì bỏ. */
+    var GD_TOI_DA = 4e6;
+    function gdLoai(){ var w = window.innerWidth || 0; return w < 700 ? "dt" : (w < 1100 ? "mb" : "mt"); }
+    function gdDoc(cb){
+      bcMo(function(db){
+        if (!db) return cb(null);
+        try {
+          var r = db.transaction("gd", "readonly").objectStore("gd").get(gdLoai());
+          r.onsuccess = function(){ var v = r.result; cb(v && typeof v.html === "string" && v.html.length > 2000 && Date.now() - v.luc < BC_HAN ? v : null); };
+          r.onerror = function(){ cb(null); };
+        } catch (_) { cb(null); }
+      });
     }
+    function gdGhi(loai, v){ bcMo(function(db){ if (!db) return; try { db.transaction("gd", "readwrite").objectStore("gd").put(v, loai); } catch (_) {} }); }
+    (function dungBanChup(){
+      var sp = document.getElementById("splash-screen"), xong = false;
+      sp.classList.add("gd-doc");
+      var failsafe = setTimeout(function(){ if (!xong) { xong = true; sp.classList.remove("gd-doc"); } }, 600);
+      gdDoc(function(v){
+        if (xong) return; xong = true; clearTimeout(failsafe);
+        sp.classList.remove("gd-doc");
+        if (!v) return;
+        try {
+          var f = document.createElement("iframe");
+          f.id = "sk-gd"; f.setAttribute("sandbox", ""); f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
+          f.srcdoc = v.html;
+          sp.insertBefore(f, sp.firstChild);
+          sp.classList.add("co-gd");
+        } catch (_) {}
+      });
+    })();
+
+    /* [195] Đã GỠ khóa tỷ lệ máy bảng của bản 194 (thu/phóng cả khung bằng transform: scale làm nút đổi cỡ, ô số liệu dồn lệch trên iPad).
+       Khung phần mềm luôn rộng 100% x cao 100% màn hình; Portal tự co giãn bố cục. */
     function canKhung(){
       var f = document.getElementById("app-frame"); if (!f) return;
-      var W = window.innerWidth || document.documentElement.clientWidth, H = window.innerHeight || document.documentElement.clientHeight;
-      if (!laMayBang() || W >= 1500 || W < 600) {
-        f.style.width = "100%"; f.style.height = "100%"; f.style.transform = ""; f.style.transformOrigin = "";
-        return;
-      }
-      var k = W / BE_RONG_TK;
-      f.style.width = BE_RONG_TK + "px";
-      f.style.height = Math.ceil(H / k) + "px";
-      f.style.transformOrigin = "0 0";
-      f.style.transform = "scale(" + k + ")";
+      f.style.width = "100%"; f.style.height = "100%"; f.style.transform = ""; f.style.transformOrigin = "";
     }
-    canKhung();
-    window.addEventListener("resize", canKhung);
-    window.addEventListener("orientationchange", function(){ setTimeout(canKhung, 150); });
 
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
