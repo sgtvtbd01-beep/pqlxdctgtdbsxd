@@ -3,6 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <script>
+  /* [198] Máy bảng xem như điện thoại: cho một bề rộng ảo (dọc 640, ngang 820) rồi trình duyệt phóng đều cả giao diện. */
+  (function(){
+    var ua = navigator.userAgent || "", ngan = Math.min(screen.width || 0, screen.height || 0);
+    if (!(ngan >= 550 && ngan <= 1100 && navigator.maxTouchPoints > 1 && /iPad|Macintosh|Android/.test(ua))) return;
+    document.documentElement.classList.add("may-bang");
+    var meta = document.querySelector('meta[name="viewport"]');
+    function dat(){
+      var o = screen.orientation && screen.orientation.type;
+      var ngang = o ? o.indexOf("landscape") === 0 : Math.abs(window.orientation || 0) === 90;
+      var hep = window.outerWidth > 0 && window.outerWidth < 550; /* chia đôi màn hình: giữ bề rộng thật */
+      meta.setAttribute("content", "width=" + (hep ? "device-width" : (ngang ? 820 : 640)) + ", user-scalable=no, viewport-fit=cover");
+    }
+    dat();
+    window.addEventListener("orientationchange", function(){ setTimeout(dat, 60); });
+    window.addEventListener("resize", dat);
+  })();
+  </script>
   <title>Phòng Xây dựng Đường bộ</title>
 
   <!-- Chống lưu bộ nhớ đệm cũ trên điện thoại (Bắt buộc cập nhật mới) -->
@@ -97,12 +115,15 @@
       #sk-nav { display:none; }
       .sk-chips i { width:96px; }
     }
+    html.may-bang #sk-side { display:none; }
+    html.may-bang #sk-main { margin-left:0; padding-top:calc(10px + env(safe-area-inset-top)); }
+    html.may-bang #sk-nav { display:flex; }
     /* [195] bản chụp giao diện lần trước: khung chỉ-xem phủ kín, che khung xám */
     #splash-screen.gd-doc > #sk-main, #splash-screen.gd-doc > #sk-side, #splash-screen.gd-doc > #sk-nav, #splash-screen.gd-doc > #sk-bar { visibility:hidden; }
     #sk-gd { position:absolute; top:0; left:0; width:100%; height:100%; border:0; background:#fff; z-index:5; pointer-events:none; }
     #splash-screen.co-gd > #sk-main, #splash-screen.co-gd > #sk-side, #splash-screen.co-gd > #sk-nav { display:none; }
     #splash-screen.co-gd > #sk-bar { z-index:6; }
-    #splash-screen.co-gd #splash-trangthai { z-index:6; }
+    #splash-screen.co-gd #splash-trangthai { z-index:6; left:50%; right:auto; transform:translateX(-50%); white-space:nowrap; background:#0f2b5b; color:#fff; border-radius:999px; padding:7px 16px; }
     #splash-screen.co-gd #splash-loi { z-index:7; }
     #splash-trangthai { position:absolute; left:0; right:0; bottom:calc(74px + env(safe-area-inset-bottom)); text-align:center; font-size:12.5px; color:#64748b; padding:0 20px; z-index:2; }
     #splash-loi { display:none; position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); width:min(340px,88vw); background:#fff; border-radius:16px; padding:20px; box-shadow:0 10px 30px rgba(15,43,91,.18); text-align:center; z-index:4; }
@@ -307,7 +328,8 @@
        chỉ-xem (sandbox, không chạy mã) trong khi Portal thật tải ngầm; Portal thật xong thì thay vào, nhìn như cũ, chỉ số mới cập nhật.
        Chưa có bản chụp (lần đầu / xóa dữ liệu trang) thì dùng khung xám như bản 194. Quá 14 ngày hoặc quá 4 MB thì bỏ. */
     var GD_TOI_DA = 4e6;
-    function gdLoai(){ var w = window.innerWidth || 0; return w < 700 ? "dt" : (w < 1100 ? "mb" : "mt"); }
+    /* [198] Mỗi bề rộng cửa sổ một bản riêng: chỉ dựng lại đúng bề rộng đã chụp, tránh nhảy bố cục */
+    function gdLoai(){ return "w" + Math.round(window.innerWidth || 0); }
     function gdDoc(cb){
       bcMo(function(db){
         if (!db) return cb(null);
@@ -318,11 +340,15 @@
         } catch (_) { cb(null); }
       });
     }
-    function gdGhi(loai, v){ bcMo(function(db){ if (!db) return; try { db.transaction("gd", "readwrite").objectStore("gd").put(v, loai); } catch (_) {} }); }
+    function gdGhi(loai, v){ bcMo(function(db){ if (!db) return; try { var kho = db.transaction("gd", "readwrite").objectStore("gd"); kho.put(v, loai);
+      /* [198] Giữ tối đa 3 bản mới nhất (mỗi bản ~2 MB), bỏ bản kiểu cũ dt/mb/mt */
+      var ds = [], cur = kho.openCursor(); cur.onsuccess = function(){ var c = cur.result; if (c) { ds.push([c.key, (/^w\d+$/.test(c.key) && c.value && c.value.luc) || 0]); c.continue(); return; }
+        ds.sort(function(a, b){ return b[1] - a[1]; }); ds.forEach(function(x, i){ if (i >= 3 || !x[1]) kho.delete(x[0]); }); };
+    } catch (_) {} }); }
     (function dungBanChup(){
       var sp = document.getElementById("splash-screen"), xong = false;
       sp.classList.add("gd-doc");
-      var failsafe = setTimeout(function(){ if (!xong) { xong = true; sp.classList.remove("gd-doc"); } }, 600);
+      var failsafe = setTimeout(function(){ if (!xong) { xong = true; sp.classList.remove("gd-doc"); } }, 2000);
       gdDoc(function(v){
         if (xong) return; xong = true; clearTimeout(failsafe);
         sp.classList.remove("gd-doc");
@@ -333,6 +359,7 @@
           f.srcdoc = v.html;
           sp.insertBefore(f, sp.firstChild);
           sp.classList.add("co-gd");
+          datTrangThai("Đang cập nhật số liệu, chưa bấm được…");
         } catch (_) {}
       });
     })();
@@ -436,7 +463,9 @@
          · 50 giây vẫn chưa hiện → hiện nút Tải lại / Mở trực tiếp / Vẫn vào —
            người dùng không bao giờ bị kẹt ở trang trắng không có lối ra. */
     var duongDanGoc = "", daHienPhanMem = false, henGac = [];
-    function datTrangThai(chu){ var o = document.getElementById("splash-trangthai"); if (o) o.textContent = chu || ""; }
+    function datTrangThai(chu){ var o = document.getElementById("splash-trangthai"); if (!o) return;
+      if (!chu && document.getElementById("sk-gd")) chu = "Đang cập nhật số liệu, chưa bấm được…";
+      o.textContent = chu || ""; }
     function anSplash(sanSang){
       splash.classList.add("hidden");
       henGac.forEach(clearTimeout); henGac = []; henXong = null;
@@ -486,13 +515,13 @@
         datTrangThai("Đang kết nối lại…");
         var moi = finalUrl.replace(/([?&]_cb=)\d+/, "$1" + Date.now());
         try { iframe.contentWindow.location.replace(moi); } catch(_) { iframe.src = moi; }
-      }, 25000));
+      }, 45000));
       henGac.push(setTimeout(function(){
         if (daHienPhanMem) return;
         datTrangThai("");
         document.getElementById("splash-loader").style.display = "none";
         document.getElementById("splash-loi").style.display = "block";
-      }, 50000));
+      }, 80000));
     }
     window.addEventListener("message", function(ev){
       var d = ev && ev.data;
