@@ -352,6 +352,7 @@
         if (d.action === "qlxd:soLieu" && soHopLe(d.so)) { localStorage.setItem(KHOA_SO, JSON.stringify(d.so)); veSo(d.so); }
         if (d.action === "qlxd:tgNap" && d.ms > 0) localStorage.setItem("QLXD_TG_NAP", d.ms);
         if (d.action === "qlxd:phienBan" && /^\d{1,4}$/.test(String(d.pb))) { localStorage.setItem("QLXD_PB", String(d.pb)); vePB(String(d.pb)); }
+        if (d.action === "qlxd:moPdf" && d.buf && d.buf.byteLength > 1000) { location.href = URL.createObjectURL(new Blob([d.buf], { type: "application/pdf" })); }   /* [219] */
         if (d.action === "qlxd:xinSo" && ev.source) {
           var s = JSON.parse(localStorage.getItem(KHOA_SO) || "null");
           ev.source.postMessage({ action: "qlxd:soCu", so: soHopLe(s) ? s : null, tu: T0_TAI }, ev.origin);
