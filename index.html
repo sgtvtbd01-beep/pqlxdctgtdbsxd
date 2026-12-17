@@ -194,7 +194,7 @@
     <div id="bia">
       <img src="logo_sxd_official.png" alt="" class="bia-logo" onerror="this.style.display='none'" />
       <div class="bia-phong">PHÒNG XÂY DỰNG ĐƯỜNG BỘ</div>
-      <div class="bia-so-so">Sở Xây dựng Thành phố Hồ Chí Minh</div>
+      <div class="bia-so-so">Sở Xây dựng Thành phố Hồ Chí Minh<span id="bia-pb"></span></div>
       <div id="bia-so">
         <div><small>Tổng hồ sơ</small><b data-so="tong">659</b></div>
         <div><small>Hoàn thành</small><b data-so="hoanThanh">274</b></div>
@@ -334,6 +334,9 @@
       CAC_SO.forEach(function(k){ var o = document.querySelector('#bia-so [data-so="' + k + '"]'); if (o) o.textContent = s[k]; });
     }
     try { veSo(JSON.parse(localStorage.getItem(KHOA_SO) || "null")); } catch (_) {}
+    /* [214] Số phiên bản đang chạy, do phần mềm bên trong báo ra */
+    function vePB(v){ var o = document.getElementById("bia-pb"); if (o && /^\d{1,4}$/.test(v || "")) o.textContent = " (v" + v + ")"; }
+    try { vePB(localStorage.getItem("QLXD_PB")); } catch (_) {}
 
     /* [195] Đã GỠ khóa tỷ lệ máy bảng của bản 194 (thu/phóng cả khung bằng transform: scale làm nút đổi cỡ, ô số liệu dồn lệch trên iPad).
        Khung phần mềm luôn rộng 100% x cao 100% màn hình; Portal tự co giãn bố cục. */
@@ -348,6 +351,7 @@
       try {
         if (d.action === "qlxd:soLieu" && soHopLe(d.so)) { localStorage.setItem(KHOA_SO, JSON.stringify(d.so)); veSo(d.so); }
         if (d.action === "qlxd:tgNap" && d.ms > 0) localStorage.setItem("QLXD_TG_NAP", d.ms);
+        if (d.action === "qlxd:phienBan" && /^\d{1,4}$/.test(String(d.pb))) { localStorage.setItem("QLXD_PB", String(d.pb)); vePB(String(d.pb)); }
         if (d.action === "qlxd:xinSo" && ev.source) {
           var s = JSON.parse(localStorage.getItem(KHOA_SO) || "null");
           ev.source.postMessage({ action: "qlxd:soCu", so: soHopLe(s) ? s : null, tu: T0_TAI }, ev.origin);
