@@ -306,8 +306,7 @@
       var d = ev && ev.data;
       if (!d || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
       if (d.action === "qlxd:catGiaoDien") {
-        if (typeof d.html !== "string" || d.html.length < 2000 || d.html.length > GD_TOI_DA) return;
-        gdGhi(gdLoai(), { html: d.html, luc: Date.now(), w: window.innerWidth || 0 });
+        return;   /* [259b] không cất bản chụp toàn màn hình nữa */
       } else if (d.action === "qlxd:catBaoCao") {
         if (!Array.isArray(d.recs) || !d.recs.length || d.recs.length > 20000) return;
         try { if (JSON.stringify(d.recs).length > BC_TOI_DA) return; } catch (_) { return; }
@@ -344,22 +343,44 @@
       var ds = [], cur = kho.openCursor(); cur.onsuccess = function(){ var c = cur.result; if (c) { ds.push([c.key, (/^w\d+$/.test(c.key) && c.value && c.value.luc) || 0]); c.continue(); return; }
         ds.sort(function(a, b){ return b[1] - a[1]; }); ds.forEach(function(x, i){ if (i >= 3 || !x[1]) kho.delete(x[0]); }); };
     } catch (_) {} }); }
-    /* [259] Dựng NGAY bản chụp giao diện lần trước (cùng bề rộng màn hình) dưới số %: khung chỉ-xem, không chạy mã,
-       không bấm được. Chưa có bản chụp (máy mở lần đầu, vừa xóa dữ liệu trang, đổi bề rộng) thì giữ bìa logo. */
-    (function dungBanChup(){
-      var xong = false, hen = setTimeout(function(){ xong = true; }, 1500);
-      gdDoc(function(v){
-        if (xong) return; xong = true; clearTimeout(hen);
-        if (!v || splash.classList.contains("hidden")) return;
-        try {
-          var f = document.createElement("iframe");
-          f.id = "sk-gd"; f.setAttribute("sandbox", ""); f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true");
-          f.srcdoc = v.html;
-          splash.insertBefore(f, splash.firstChild);
-          splash.classList.add("co-gd");
-        } catch (_) {}
+    /* [259b] Màn mở phần mềm giữ bìa logo + 4 ô số + % (anh Thành chốt 21:25). Bản chụp giao diện chỉ dùng
+       BÊN TRONG phần mềm khi bấm tab (Portal script tab-cu-259); vỏ chỉ cất hộ bản chụp từng tab và thời gian tải. */
+    var TG_TAB = "QLXD_TG_TAB";
+    function tabKhoa(tab){ return "tab:" + tab + ":" + gdLoai(); }
+    function tgTab(){ try { var o = JSON.parse(localStorage.getItem(TG_TAB) || "{}"); return o && typeof o === "object" ? o : {}; } catch (_) { return {}; } }
+    function tabGhi(tab, v){ bcMo(function(db){ if (!db) return; try {
+      var kho = db.transaction("gd", "readwrite").objectStore("gd"); kho.put(v, tabKhoa(tab));
+      /* bỏ bản chụp toàn màn hình kiểu cũ (khóa w390…) của bản 195–259 */
+      var cur = kho.openCursor(); cur.onsuccess = function(){ var c = cur.result; if (!c) return; if (/^w\d+$/.test(String(c.key))) kho.delete(c.key); c.continue(); };
+    } catch (_) {} }); }
+    function tabDoc(cb){
+      bcMo(function(db){
+        var kq = {}, con = 2; function xong(){ if (--con === 0) cb(kq); }
+        if (!db) return cb(kq);
+        ["dashboard", "tochuc"].forEach(function(t){
+          try {
+            var r = db.transaction("gd", "readonly").objectStore("gd").get(tabKhoa(t));
+            r.onsuccess = function(){ var v = r.result; if (v && typeof v.html === "string" && v.html.length > 2000 && Date.now() - v.luc < BC_HAN) kq[t] = v; xong(); };
+            r.onerror = xong;
+          } catch (_) { xong(); }
+        });
       });
-    })();
+    }
+    window.addEventListener("message", function(ev){
+      var d = ev && ev.data;
+      if (!d || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+      var hopLe = d.tab === "dashboard" || d.tab === "tochuc";
+      if (d.action === "qlxd:catTab" && hopLe) {
+        if (typeof d.html !== "string" || d.html.length < 2000 || d.html.length > GD_TOI_DA) return;
+        tabGhi(d.tab, { html: d.html, luc: Date.now() });
+      } else if (d.action === "qlxd:tgTab" && hopLe && d.ms > 200 && d.ms < 60000) {
+        var o = tgTab(), a = Array.isArray(o[d.tab]) ? o[d.tab] : []; a.push(Math.round(d.ms)); o[d.tab] = a.slice(-5);
+        try { localStorage.setItem(TG_TAB, JSON.stringify(o)); } catch (_) {}
+      } else if (d.action === "qlxd:xinTab" && ev.source) {
+        var nguon = ev.source, goc = ev.origin;
+        tabDoc(function(kq){ try { nguon.postMessage({ action: "qlxd:tabCu", tabs: kq, tg: tgTab() }, goc); } catch (_) {} });
+      }
+    });
 
     /* [201] 4 ô số trên bìa KHÔNG BAO GIỜ để trống: dùng số lần trước cất trên máy (cũ bao lâu cũng dùng);
        máy mở lần đầu dùng số chốt ghi sẵn trong trang (16/12/2026). Có số mới thì thay ngay. */
